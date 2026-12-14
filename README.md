@@ -6,18 +6,43 @@ chunks the data, pre-trains a self-supervised encoder, searches and mutates
 forecasting architectures in parallel, deploys the best one under a latency
 budget, then monitors it for drift and recalibrates it when its KPIs decay.
 
+<p align="center">
+  <img src="docs/demo.svg" alt="Animated replay of a real agent run: search, deploy, drift detection and recalibration" width="900">
+  <br><sub>Replay of a real run (<code>docs/run.log</code>, rendered by <code>scripts/make_demo.py</code>).</sub>
+</p>
+
 Data: [UCI HAR](https://archive.ics.uci.edu/dataset/240) raw inertial signals
 (9 channels: body/total accelerometer and gyroscope, 50 Hz, 30 subjects).
 
 ## The loop
 
-```
-LOAD ─► VALIDATE ─► REPRESENT ─► SEARCH ─► DEPLOY ─► MONITOR ──► REPORT
- SQL     shape, NaN,  masked AE     CNN / LSTM /   best RMSE    │  ▲
- on      range, dead  pre-training  Transformer,   under the    ▼  │
- DuckDB  channels     + linear      mutated over   latency    RECALIBRATE
-                      probe         generations    budget     (fine-tune, keep
-                                    (parallel)                 only if better)
+```mermaid
+flowchart LR
+    DB[("DuckDB<br/>1.3M sensor samples")] --> LOAD
+    LOAD["LOAD<br/>SQL query"] --> VALIDATE["VALIDATE<br/>shape · NaN · range<br/>dead channels"]
+    VALIDATE -->|ok| REPRESENT["REPRESENT<br/>masked autoencoder<br/>+ linear probe"]
+    VALIDATE -->|bad data| REPORT
+    REPRESENT --> SEARCH
+
+    subgraph SEARCH["SEARCH · parallel workers"]
+        direction TB
+        SEED["seed configs<br/>CNN · LSTM · Transformer"] --> EVAL["train + KPIs<br/>RMSE · MAE · latency"]
+        EVAL --> MUT["mutate top-2<br/>skip duplicates"]
+        MUT -->|next generation| EVAL
+    end
+
+    SEARCH --> DEPLOY["DEPLOY<br/>best RMSE under<br/>latency budget"]
+    DEPLOY --> MONITOR["MONITOR<br/>RMSE + PSI drift<br/>dynamic MAD threshold"]
+    MONITOR -->|decay| RECAL["RECALIBRATE<br/>fine-tune, keep<br/>only if better"]
+    RECAL --> MONITOR
+    MONITOR -->|stream done| REPORT["REPORT<br/>Markdown + kpi_log"]
+
+    classDef data fill:#1f6feb,stroke:#1f6feb,color:#fff
+    classDef ok fill:#238636,stroke:#238636,color:#fff
+    classDef alert fill:#da3633,stroke:#da3633,color:#fff
+    class DB data
+    class DEPLOY ok
+    class RECAL alert
 ```
 
 * **Tools** (`tools.py`): `query_windows`, `validate`, `extract_features`
@@ -90,9 +115,3 @@ Honest reading: pooling matters far more than pre-training here (+10 points);
 masked-AE pre-training adds about one point, which is within run-to-run noise.
 A random Transformer is already a strong feature extractor on this small,
 clean dataset; pre-training should pay off more with unlabeled data at scale.
-
-## Next steps
-
-* Plug an LLM policy into `SensorAgent.decide_next` using `TOOL_SPECS`.
-* Move storage from DuckDB to TimescaleDB / InfluxDB for streaming ingestion.
-* Fine-tune the pre-trained encoder for forecasting instead of only probing it.
