@@ -48,7 +48,7 @@ class TransformerForecaster(nn.Module):
         self.pos = nn.Parameter(torch.zeros(1, context, hidden))
         layer = nn.TransformerEncoderLayer(hidden, heads, hidden * 2, dropout,
                                            batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, layers)
+        self.encoder = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
         self.head = nn.Linear(hidden * context, horizon * channels)
         self.horizon, self.channels = horizon, channels
 
@@ -81,7 +81,7 @@ class MaskedAutoencoder(nn.Module):
         self.pos = nn.Parameter(torch.randn(1, self.n_patches, hidden) * 0.02)
         layer = nn.TransformerEncoderLayer(hidden, heads, hidden * 2, 0.1,
                                            batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, layers)
+        self.encoder = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
         self.decoder = nn.Linear(hidden, patch * channels)
 
     def patchify(self, x):
