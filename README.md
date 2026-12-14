@@ -44,6 +44,7 @@ check that the agent detects decay and recalibrates.
 uv venv && uv pip install torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install -e ".[dev]"
 pytest -q
+./scripts/get_data.sh
 python scripts/run_agent.py --har "data/UCI HAR Dataset"   # writes runs/report.md
 ```
 
