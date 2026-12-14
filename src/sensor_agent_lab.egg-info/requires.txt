@@ -1,0 +1,7 @@
+torch>=2.2
+numpy>=1.26
+pandas>=2.1
+duckdb>=1.0
+
+[dev]
+pytest>=8

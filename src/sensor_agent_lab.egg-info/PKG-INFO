@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: sensor-agent-lab
+Version: 0.1.0
+Summary: Stateful agent loop that benchmarks, mutates and monitors deep learning models on multivariate sensor time series.
+Requires-Python: >=3.11
+Requires-Dist: torch>=2.2
+Requires-Dist: numpy>=1.26
+Requires-Dist: pandas>=2.1
+Requires-Dist: duckdb>=1.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

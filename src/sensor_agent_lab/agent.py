@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import multiprocessing as mp
 import random
 import time
 import uuid
@@ -162,7 +163,8 @@ class SensorAgent:
     def _run_batch(self, configs: list[dict], generation: int):
         c = self.cfg
         jobs = [(cfg, self.pairs["train"], self.pairs["val"], c.epochs, c.seed) for cfg in configs]
-        with ProcessPoolExecutor(max_workers=c.workers) as pool:
+        # spawn, not fork: forking after torch has started its thread pool deadlocks
+        with ProcessPoolExecutor(max_workers=c.workers, mp_context=mp.get_context("spawn")) as pool:
             results = list(pool.map(_worker, jobs))
         for cfg, kpis, weights in results:
             exp = {"id": f"g{generation}-{len(self.state.experiments)}", "generation": generation,
