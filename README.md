@@ -50,4 +50,47 @@ python scripts/run_agent.py --har "data/UCI HAR Dataset"   # writes runs/report.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Full run on CPU (8 cores), `runs/report.md`. Forecasting 16 future samples
+(0.32 s) from 64 past samples, all 9 channels z-scored; validation on 4 held-out
+training subjects, monitoring on the 9 unseen test subjects.
+
+**Architecture search** (9 experiments, 3 generations, 3 parallel workers):
+
+| model | RMSE | MAE | CPU latency | params |
+|---|---|---|---|---|
+| persistence baseline | 0.873 | – | – | – |
+| **1D-CNN, 3 layers (deployed)** | **0.527** | **0.282** | **0.40 ms** | 634 k |
+| Transformer, 4 layers | 0.530 | 0.285 | 1.50 ms | 729 k |
+| Transformer, 2 layers | 0.530 | 0.293 | 0.62 ms | 662 k |
+| LSTM, 2 layers | 0.569 | 0.305 | 1.24 ms | 62 k |
+
+The CNN wins on both error and latency; deeper Transformers match it only at
+3–4× the latency and training time.
+
+**Monitoring and recalibration.** With the injected fault, the dynamic
+threshold fired on 2 of the 4 drifted subjects (none of the 5 clean ones).
+Fine-tuning on half of the batch and evaluating on the other half brought RMSE
+from 1.06 to 0.78 and from 0.96 to 0.85; both were accepted. PSI is already
+0.4–0.95 between clean subjects (people move differently), so the agent
+thresholds on the KPI rather than on PSI alone.
+
+**Self-supervised pre-training** (`scripts/ssl_ablation.py`, linear probe on the
+6 activities of unseen subjects):
+
+| encoder | mean pooling | mean + std pooling |
+|---|---|---|
+| random init | 0.800 | 0.895 |
+| masked AE (mask 0.4, 8 epochs) | 0.789 | **0.907** |
+| masked AE (mask 0.6, 20 epochs) | 0.816 | 0.903 |
+| masked AE (mask 0.6, 20 epochs, patch 16) | 0.746 | 0.902 |
+
+Honest reading: pooling matters far more than pre-training here (+10 points);
+masked-AE pre-training adds about one point, which is within run-to-run noise.
+A random Transformer is already a strong feature extractor on this small,
+clean dataset; pre-training should pay off more with unlabeled data at scale.
+
+## Next steps
+
+* Plug an LLM policy into `SensorAgent.decide_next` using `TOOL_SPECS`.
+* Move storage from DuckDB to TimescaleDB / InfluxDB for streaming ingestion.
+* Fine-tune the pre-trained encoder for forecasting instead of only probing it.
