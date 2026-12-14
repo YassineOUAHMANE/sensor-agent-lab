@@ -68,7 +68,9 @@ The CNN wins on both error and latency; deeper Transformers match it only at
 3–4× the latency and training time.
 
 **Monitoring and recalibration.** With the injected fault, the dynamic
-threshold fired on 2 of the 4 drifted subjects (none of the 5 clean ones).
+threshold fired on the first drifted subject and again two subjects later
+(no false alarm on the 5 clean ones); the drifted subjects in between stayed
+under the limit because the model had just been recalibrated.
 Fine-tuning on half of the batch and evaluating on the other half brought RMSE
 from 1.06 to 0.78 and from 0.96 to 0.85; both were accepted. PSI is already
 0.4–0.95 between clean subjects (people move differently), so the agent
