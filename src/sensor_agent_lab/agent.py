@@ -185,8 +185,16 @@ class SensorAgent:
         self._run_batch(SEED_CONFIGS, generation=0)
         for gen in range(1, self.cfg.generations + 1):
             parents = sorted(self._feasible(), key=lambda e: e["kpis"]["rmse"])[:2]
-            children = [mutate(self.rng.choice(parents)["cfg"], self.rng)
-                        for _ in range(self.cfg.children_per_gen)]
+            seen = {json.dumps(e["cfg"], sort_keys=True) for e in self.state.experiments}
+            children = []
+            for _ in range(50 * self.cfg.children_per_gen):  # bounded retries
+                child = mutate(self.rng.choice(parents)["cfg"], self.rng)
+                key = json.dumps(child, sort_keys=True)
+                if key not in seen:
+                    seen.add(key)
+                    children.append(child)
+                if len(children) == self.cfg.children_per_gen:
+                    break
             self.log(f"generation {gen}: mutating {[p['id'] for p in parents]}")
             self._run_batch(children, generation=gen)
         return "DEPLOY"
