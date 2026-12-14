@@ -100,4 +100,5 @@ class MaskedAutoencoder(nn.Module):
     @torch.no_grad()
     def embed(self, x):
         h = self.encoder(self.proj(self.patchify(x)) + self.pos)
-        return h.mean(1)
+        # mean + std pooling: the spread over time separates static from dynamic activities
+        return torch.cat([h.mean(1), h.std(1)], dim=1)

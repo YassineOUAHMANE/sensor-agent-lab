@@ -52,7 +52,7 @@ def test_masked_autoencoder_loss_and_embedding(windows):
     mae = MaskedAutoencoder(9)
     loss = mae(torch.from_numpy(windows))
     assert loss.item() > 0
-    assert mae.embed(torch.from_numpy(windows)).shape == (20, 64)
+    assert mae.embed(torch.from_numpy(windows)).shape == (20, 128)
 
 
 def test_mutate_stays_in_search_space():
