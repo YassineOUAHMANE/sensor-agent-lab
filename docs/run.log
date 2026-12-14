@@ -1,0 +1,32 @@
+ingest: {'windows': 10299, 'samples': 1318272}
+[LOAD       ] loaded windows {'train': 5793, 'val': 1559, 'test': 2947} (validation = subjects [25, 26, 27, 28])
+[VALIDATE   ] train: {"n_windows": 5793, "shape_ok": true, "nan_count": 0, "out_of_range": 0, "flat_channels": [], "ok": true}
+[VALIDATE   ] val: {"n_windows": 1559, "shape_ok": true, "nan_count": 0, "out_of_range": 0, "flat_channels": [], "ok": true}
+[VALIDATE   ] test: {"n_windows": 2947, "shape_ok": true, "nan_count": 0, "out_of_range": 0, "flat_channels": [], "ok": true}
+[VALIDATE   ] chunked 23172 train / 6236 val (past=64, future=16)
+[REPRESENT  ] linear probe accuracy: pretrained 0.757 vs random init 0.798
+[SEARCH     ] persistence baseline rmse 0.8730
+[SEARCH     ] g0-0 {'arch': 'cnn', 'hidden': 64, 'layers': 3, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5274, latency 0.40 ms, 634000 params
+[SEARCH     ] g0-1 {'arch': 'lstm', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5693, latency 1.24 ms, 61840 params
+[SEARCH     ] g0-2 {'arch': 'transformer', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5302, latency 0.62 ms, 661648 params
+[SEARCH     ] generation 1: mutating ['g0-0', 'g0-2']
+[SEARCH     ] g1-3 {'arch': 'lstm', 'hidden': 64, 'layers': 3, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5730, latency 1.68 ms, 95120 params
+[SEARCH     ] g1-4 {'arch': 'transformer', 'hidden': 32, 'layers': 4, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5378, latency 1.53 ms, 331600 params
+[SEARCH     ] g1-5 {'arch': 'lstm', 'hidden': 64, 'layers': 2, 'dropout': 0.1, 'lr': 0.001} -> rmse 0.5693, latency 1.10 ms, 61840 params
+[SEARCH     ] generation 2: mutating ['g0-0', 'g0-2']
+[SEARCH     ] g2-6 {'arch': 'transformer', 'hidden': 64, 'layers': 3, 'dropout': 0.1, 'lr': 0.003} -> rmse 0.5342, latency 1.37 ms, 695120 params
+[SEARCH     ] g2-7 {'arch': 'cnn', 'hidden': 64, 'layers': 4, 'dropout': 0.0, 'lr': 0.001} -> rmse 0.5374, latency 0.74 ms, 654544 params
+[SEARCH     ] g2-8 {'arch': 'transformer', 'hidden': 64, 'layers': 4, 'dropout': 0.1, 'lr': 0.0003} -> rmse 0.5296, latency 1.50 ms, 728592 params
+[DEPLOY     ] deployed g0-0 {'arch': 'cnn', 'hidden': 64, 'layers': 3, 'dropout': 0.1, 'lr': 0.001} (val rmse 0.5274)
+[MONITOR    ] batch 0 subject 2: rmse 0.5766 psi 0.405 limit None decay=False
+[MONITOR    ] batch 1 subject 4: rmse 0.5090 psi 0.952 limit None decay=False
+[MONITOR    ] batch 2 subject 9: rmse 0.6586 psi 0.605 limit 0.8469212055206299 decay=False
+[MONITOR    ] batch 3 subject 10: rmse 0.7217 psi 0.399 limit 0.9079035818576813 decay=False
+[MONITOR    ] batch 4 subject 12: rmse 0.5344 psi 0.509 limit 0.8469212055206299 decay=False
+[MONITOR    ] batch 5 subject 13: rmse 1.0626 psi 1.007 limit 0.8469212055206299 decay=True
+[RECALIBRATE] recalibration rmse 1.0588 -> 0.7760 (accepted)
+[MONITOR    ] batch 6 subject 18: rmse 0.5758 psi 0.972 limit 0.7940984964370728 decay=False
+[MONITOR    ] batch 7 subject 20: rmse 0.9635 psi 1.137 limit 0.7940984964370728 decay=True
+[RECALIBRATE] recalibration rmse 0.9574 -> 0.8489 (accepted)
+[MONITOR    ] batch 8 subject 24: rmse 0.7473 psi 1.212 limit 0.8469212055206299 decay=False
+[REPORT     ] report written to runs/report.md
